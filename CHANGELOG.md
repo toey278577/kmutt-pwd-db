@@ -39,6 +39,19 @@
 
 ---
 
+## 3 พฤศจิกายน 2569 — งานเครื่องผู้พัฒนา (ระบบไม่เปลี่ยน)
+
+### ย้ายโปรเจกต์ออกจาก OneDrive → `C:\Users\toey2\Projects\kmutt-pwd-db`
+
+> พี่เต้ยแคป OneDrive "Uploading, 48,978 files and 1.5 GB remaining" — "เวลารีสตาร์ทเครื่องใหม่ขึ้นมาแบบนี้ตลอด"
+
+- Desktop ถูกย้ายเข้า OneDrive (31 ต.ค.) → โปรเจกต์บน Desktop โดนอัปโหลดไปด้วย รวม `node_modules` + `tests/.output/chrome-profile` (ของที่สร้างใหม่ได้) ไม่จบสักที เครื่องอืดทุกครั้งที่เปิด
+- ลบ `tests/.output/chrome-profile` (472 MB) + `frontend/dist` → ก๊อปโปรเจกต์ไป `C:\Users\toey2\Projects\` (ไฟล์ครบ 31,677 · git สะอาด) → ลบของเดิมใน OneDrive
+- รัน `npm test` ครบชุดที่ที่ใหม่: **ผ่าน 675/675 เคส**
+- ตัวดึงไฟล์สำรองลงคอม (Task Scheduler `KMUTT VPS backup pull` — สคริปต์อยู่ใน repo ระบบจองห้องประชุม) ชี้ที่อยู่ใหม่แล้ว + ตัดสายเองเมื่อ ssh ค้าง
+
+---
+
 ## 27 ตุลาคม 2569
 
 ### เอกสารประกอบการพัฒนาระบบ (PDF) — ฉบับรวม + BA / SA / Design / Test / Dev-Ops
