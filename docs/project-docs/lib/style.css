@@ -117,9 +117,11 @@ figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
 .toc .t2 { padding-left: 7mm; font-size: 10pt; color: var(--muted); }
 
 /* ── ลงชื่อ ── */
-.sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 6mm; }
+/* ช่องลงนามห้ามถูกแบ่งข้ามหน้า (เส้นอยู่หน้าหนึ่ง ชื่ออยู่อีกหน้า) */
+.sign-block { break-inside: avoid; }
+.sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 4mm; }
 .sign div { text-align: center; font-size: 10pt; }
-.sign .line { border-bottom: 1px dotted #78716c; height: 16mm; margin-bottom: 1.5mm; }
+.sign .line { border-bottom: 1px dotted #78716c; height: 13mm; margin-bottom: 1.5mm; }
 
 /* ── สีตัวอย่าง ── */
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; }
