@@ -17,6 +17,11 @@ const OUT_PDF = path.join(DIR, 'pdf');
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = 9384;
 const SYSTEM = 'ระบบฐานข้อมูลคนพิการ มจธ.';
+// ประวัติการแก้ไขเอกสาร — เพิ่มแถวทุกครั้งที่อัปเดตเอกสาร (แถวสุดท้าย = ฉบับปัจจุบัน ต่อท้ายเวอร์ชันระบบ + commit ให้เอง)
+const DOC_REVISIONS = [
+  ['1.0', '27 ตุลาคม 2569', 'จัดทำครั้งแรก — ตรงกับระบบเวอร์ชัน v1.11.0 · ผลทดสอบ 675 เคส'],
+  ['1.1', '26 พฤศจิกายน 2569', 'หน้าเข้าสู่ระบบแบบการ์ด (CR-27) · ข้อบกพร่องข้อความผิดพลาดหน้าเข้าสู่ระบบ · ภาพหน้าจอเข้าสู่ระบบใหม่ · ผลทดสอบ 688 เคส'],
+];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fileUrl = (p) => 'file:///' + p.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^file:\/\/\/([A-Za-z])%3A/, 'file:///$1:');
 
@@ -178,6 +183,7 @@ function render(doc, ctx) {
   }).join('\n');
 
   const f = ctx.facts;
+  const cur = DOC_REVISIONS[DOC_REVISIONS.length - 1];
   const cover = `
 <section class="cover">
   <div class="band"></div>
@@ -190,8 +196,8 @@ function render(doc, ctx) {
     <div class="chips">${doc.roles.map((r) => `<span>${r}</span>`).join('')}<span>ระบบเวอร์ชัน ${f.version}</span><span>${f.url}</span></div>
   </div>
   <div class="meta">
-    <div><b>เวอร์ชันเอกสาร</b><span>1.0</span></div>
-    <div><b>วันที่จัดทำ</b><span>${f.today}</span></div>
+    <div><b>เวอร์ชันเอกสาร</b><span>${cur[0]}</span></div>
+    <div><b>วันที่ปรับปรุง</b><span>${f.today}</span></div>
     <div><b>ระยะเวลาโครงการ</b><span>${f.period}</span></div>
     <div><b>สถานะระบบ</b><span>ใช้งานจริงแล้ว</span></div>
   </div>
@@ -200,7 +206,7 @@ function render(doc, ctx) {
   const control = `
 <section>
   <h1 style="font-size:17pt">การควบคุมเอกสาร</h1>
-  ${H.table(['เวอร์ชัน', 'วันที่', 'รายละเอียด', 'ผู้จัดทำ'], [['1.0', f.today, `จัดทำครั้งแรก — ตรงกับระบบเวอร์ชัน ${f.version} (commit ${f.git.head})`, 'ทีมพัฒนาระบบ']], { widths: ['12%', '20%', '48%', '20%'] })}
+  ${H.table(['เวอร์ชัน', 'วันที่', 'รายละเอียด', 'ผู้จัดทำ'], DOC_REVISIONS.map((r, i) => [r[0], r[1], i === DOC_REVISIONS.length - 1 ? `${r[2]} — ตรงกับระบบเวอร์ชัน ${f.version} (commit ${f.git.head})` : r[2], 'ทีมพัฒนาระบบ']), { widths: ['12%', '20%', '48%', '20%'] })}
   <h3>ขอบเขตของเอกสารฉบับนี้</h3>
   <p>${doc.desc}${doc.chapters.length < CHAPTERS.length ? ' — เป็นส่วนหนึ่งของชุดเอกสารโครงการ (ฉบับรวมมีครบทุกบท และใช้เลขบทเดียวกัน)' : ''}</p>
   <h3>เอกสารในชุดนี้</h3>

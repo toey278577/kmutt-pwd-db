@@ -1,35 +1,8 @@
-import { useState, useEffect, useEffectEvent } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LogIn, CheckCircle2, XCircle, Mail, Lock, Users, BarChart3, FileText } from 'lucide-react';
+import { Eye, EyeOff, LogIn, XCircle, Mail, Lock, Users, BarChart3, FileText, KeyRound, Info } from 'lucide-react';
 import { login, getHealth } from '../api';
 import { useAuth } from '../context/AuthContext';
-
-/* ── Toast ── */
-function Toast({ type, message, onClose }) {
-  // ปิดเองใน 3.5 วิ นับครั้งเดียวตอนขึ้น (onClose เปลี่ยนทุกครั้งที่หน้า render ไม่ต้องเริ่มนับใหม่)
-  const close = useEffectEvent(onClose);
-  useEffect(() => {
-    const t = setTimeout(() => close(), 3500);
-    return () => clearTimeout(t);
-  }, []);
-
-  const ok = type === 'success';
-  return (
-    <div className={`fixed top-6 left-1/2 z-50 flex items-center gap-3 px-5 py-4 rounded-2xl shadow-2xl border backdrop-blur-md
-      animate-[toastIn_.3s_ease-out]
-      ${ok ? 'bg-emerald-600/95 border-emerald-400/30 text-white' : 'bg-red-600/95 border-red-400/30 text-white'}`}
-      style={{ transform: 'translateX(-50%)', minWidth: '300px' }}>
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${ok ? 'bg-white/20' : 'bg-white/20'}`}>
-        {ok ? <CheckCircle2 size={20} className="text-white" /> : <XCircle size={20} className="text-white" />}
-      </div>
-      <div className="flex-1">
-        <p className="text-sm font-bold">{ok ? 'เข้าสู่ระบบสำเร็จ' : 'เข้าสู่ระบบไม่สำเร็จ'}</p>
-        <p className="text-xs opacity-70 mt-0.5">{message}</p>
-      </div>
-      <button onClick={onClose} className="opacity-50 hover:opacity-90 transition-opacity text-lg leading-none ml-1">✕</button>
-    </div>
-  );
-}
 
 export default function Login() {
   const navigate = useNavigate();
@@ -37,10 +10,10 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [error, setError] = useState('');
   const [serverReady, setServerReady] = useState(false);
 
-  // Pre-warm Render.com backend ทันทีที่ page load
+  // ปลุก/เช็คหลังบ้านทันทีที่เปิดหน้า — ระหว่างรอขึ้น "กำลังเชื่อมต่อเซิร์ฟเวอร์..."
   useEffect(() => {
     getHealth()
       .then(() => setServerReady(true))
@@ -50,25 +23,24 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setToast(null);
+    setError('');
     try {
       const res = await login(form);
-      setToast({ type: 'success', message: `ยินดีต้อนรับ ${res.data.user?.name || ''}` });
-      // ถ้า server ยังไม่ ready → รอให้ health check เสร็จก่อน (max 8s) แล้วค่อย navigate
-      const waitReady = serverReady
-        ? Promise.resolve()
-        : getHealth().catch(() => {}).then(() => new Promise(r => setTimeout(r, 300)));
-      waitReady.then(() => { loginSuccess(res.data); navigate('/', { replace: true }); });
+      // ถ้า server ยังไม่ ready → รอให้ health check เสร็จก่อน แล้วค่อยเข้าระบบ
+      if (!serverReady) await getHealth().catch(() => {}).then(() => new Promise(r => setTimeout(r, 300)));
+      loginSuccess(res.data);
+      navigate('/', { replace: true });
     } catch (err) {
-      setToast({ type: 'error', message: err.response?.data?.error || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' });
-    } finally {
+      // หลังบ้านส่งข้อความไทยมาเอง (รหัสผิด / ลองผิดเกินกำหนด) · ไม่มีข้อความ = เซิร์ฟเวอร์ล่ม/เน็ตหลุด อย่าบอกว่ารหัสผิด
+      const status = err.response?.status;
+      setError(err.response?.data?.error
+        || (status && status < 500 ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง'));
       setLoading(false);
     }
   };
 
   return (
-    <div className="login-page min-h-screen flex bg-orange-50/40 overflow-hidden">
-      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
+    <div className="login-page min-h-screen flex bg-[#faf6f2] overflow-hidden">
 
       {/* ════════ LEFT — BRAND PANEL (desktop) ════════ */}
       <div className="login-brand hidden lg:flex flex-col justify-between w-[52%] relative overflow-hidden p-12">
@@ -146,128 +118,115 @@ export default function Login() {
       </div>
 
       {/* ════════ RIGHT — FORM PANEL ════════ */}
-      <div className="flex-1 flex items-center justify-center p-6 relative">
+      <div className="flex-1 flex items-center justify-center px-4 py-8 sm:p-6 relative">
         {/* soft accent glows */}
         <div className="login-glow absolute top-10 right-10 w-72 h-72 rounded-full opacity-30 blur-3xl pointer-events-none"
           style={{ background: 'radial-gradient(circle,#ffcdb6,transparent 70%)' }} />
         <div className="login-glow absolute bottom-0 left-0 w-80 h-80 rounded-full opacity-20 blur-3xl pointer-events-none"
           style={{ background: 'radial-gradient(circle,#ffa783,transparent 70%)' }} />
 
-        <div className="w-full max-w-sm relative z-10 animate-[cardIn_.5s_ease-out]">
+        <div className="w-full max-w-[440px] relative z-10 animate-[cardIn_.5s_ease-out]">
           {/* Card */}
-          <div className="relative">
-            {/* static gradient ring (ขอบไล่สีคม สะอาด) */}
-            <div className="login-ring absolute -inset-[1.5px] rounded-[2rem] pointer-events-none"
-              style={{ background: 'linear-gradient(135deg,#ffa783,#ec4f1a,#e74111,#f2622b)' }} />
+          <div className="login-card rounded-[1.25rem] bg-white border border-[#ece4dd] overflow-hidden">
+            {/* หัวการ์ด — พื้นส้มอ่อนไล่สี + ตรา มจธ. */}
+            <div className="login-head px-6 pt-8 pb-6 text-center border-b">
+              <img src="/logo-seal.png" alt="ตรา มจธ." className="mx-auto h-16 w-16 object-contain rounded-full drop-shadow-sm"
+                onError={e => { e.target.style.display='none'; }} />
+              <h2 className="login-title text-2xl sm:text-[1.75rem] font-bold leading-tight mt-4">เข้าสู่ระบบ</h2>
+              {/* แยกเป็น 2 ก้อน — จอแคบตัดบรรทัดตรงกลาง ไม่ให้คำท้ายตกบรรทัดเดี่ยว */}
+              <p className="login-sub mt-1.5 text-[15px] leading-relaxed">
+                <span className="inline-block">ระบบฐานข้อมูลคนพิการ มจธ.</span>{' '}
+                <span className="inline-block">สำหรับเจ้าหน้าที่โครงการ</span>
+              </p>
+            </div>
 
-            <div className="login-card relative rounded-[1.9rem] bg-white/95 backdrop-blur-xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(231,65,17,0.35)]">
-              {/* top sheen line */}
-              <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-orange-300/70 to-transparent" />
-
-              {/* Header */}
-              <div className="px-8 pt-9 pb-6 text-center">
-                <div className="relative mx-auto mb-5 w-[4.75rem] h-[4.75rem]">
-                  {/* pulsing glow behind logo */}
-                  <div className="absolute inset-0 rounded-[1.4rem] blur-xl opacity-70 animate-[pulseGlow_3.2s_ease-in-out_infinite]"
-                    style={{ background: 'radial-gradient(circle,#f2622b,transparent 70%)' }} />
-                  {/* floating logo */}
-                  <div className="relative w-[4.75rem] h-[4.75rem] rounded-[1.4rem] flex items-center justify-center shadow-xl ring-1 ring-orange-100 animate-[floaty_5s_ease-in-out_infinite]"
-                    style={{ background: 'linear-gradient(135deg,#ffffff,#fff5f0)' }}>
-                    <img src="/logo-seal.png" alt="KMUTT" className="h-14 w-14 object-contain rounded-full"
-                      onError={e => { e.target.style.display='none'; }} />
-                  </div>
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="p-6 sm:p-7 space-y-4">
+              {error && (
+                <div role="alert" data-login-error className="login-alert flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-medium">
+                  <XCircle size={18} className="flex-shrink-0 mt-px" />
+                  <span>{error}</span>
                 </div>
-                <h2 className="login-title font-black text-[1.7rem] leading-tight mb-1.5"
-                  style={{ WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                    backgroundImage: 'linear-gradient(120deg,#9a2f0c,#e74111 55%,#ec4f1a)' }}>
-                  ยินดีต้อนรับ 👋
-                </h2>
-                <p className="text-gray-400 text-sm">เข้าสู่ระบบเพื่อเริ่มใช้งาน</p>
+              )}
+
+              {/* Email */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-email" className="login-label font-semibold">อีเมล</label>
+                <div className="login-field group flex items-center gap-2.5 h-12 px-3.5 rounded-xl border transition-all">
+                  <Mail size={18} className="login-icon flex-shrink-0 transition-colors" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    placeholder="เช่น somchai@kmutt.ac.th"
+                    value={form.email}
+                    onChange={e => setForm({ ...form, email: e.target.value })}
+                    required
+                    autoComplete="username"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    className="grow min-w-0 h-full bg-transparent outline-none text-[15px]"
+                  />
+                </div>
               </div>
 
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="px-8 pb-8 space-y-4">
-                {/* Email */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 mb-1.5 ml-1">อีเมล</label>
-                  <div className="group relative">
-                    <Mail size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-300 group-focus-within:text-orange-500 group-focus-within:scale-110 transition-all pointer-events-none z-10" />
-                    <input
-                      type="email"
-                      placeholder="example@kmutt.ac.th"
-                      value={form.email}
-                      onChange={e => setForm({ ...form, email: e.target.value })}
-                      required
-                      autoComplete="email"
-                      className="w-full rounded-2xl border border-gray-200 pl-11 pr-4 py-3.5 text-sm text-gray-800 placeholder:text-gray-400 bg-gray-50/80 hover:bg-white focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-400/20 focus:border-orange-400 focus:shadow-[0_6px_22px_-8px_rgba(231,65,17,0.5)] transition-all"
-                    />
-                  </div>
+              {/* Password */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-password" className="login-label font-semibold">รหัสผ่าน</label>
+                <div className="login-field group flex items-center gap-2.5 h-12 pl-3.5 pr-1.5 rounded-xl border transition-all">
+                  <Lock size={18} className="login-icon flex-shrink-0 transition-colors" />
+                  <input
+                    id="login-password"
+                    type={showPw ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={e => setForm({ ...form, password: e.target.value })}
+                    required
+                    autoComplete="current-password"
+                    className="grow min-w-0 h-full bg-transparent outline-none text-[15px]"
+                  />
+                  <button type="button" onClick={() => setShowPw(!showPw)}
+                    aria-label={showPw ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'} title={showPw ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                    className="login-eye w-9 h-9 flex-shrink-0 rounded-lg flex items-center justify-center transition-colors">
+                    {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
                 </div>
+              </div>
 
-                {/* Password */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 mb-1.5 ml-1">รหัสผ่าน</label>
-                  <div className="group relative">
-                    <Lock size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-300 group-focus-within:text-orange-500 group-focus-within:scale-110 transition-all pointer-events-none z-10" />
-                    <input
-                      type={showPw ? 'text' : 'password'}
-                      placeholder="••••••••"
-                      value={form.password}
-                      onChange={e => setForm({ ...form, password: e.target.value })}
-                      required
-                      autoComplete="current-password"
-                      className="w-full rounded-2xl border border-gray-200 pl-11 pr-11 py-3.5 text-sm text-gray-800 placeholder:text-gray-400 bg-gray-50/80 hover:bg-white focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-400/20 focus:border-orange-400 focus:shadow-[0_6px_22px_-8px_rgba(231,65,17,0.5)] transition-all"
-                    />
-                    <button type="button" onClick={() => setShowPw(!showPw)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-orange-500 transition-colors z-10">
-                      {showPw ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  </div>
-                </div>
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="login-btn w-full h-12 rounded-xl text-base font-semibold text-white flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-70 !mt-5">
+                {loading
+                  ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />กำลังเข้าสู่ระบบ...</>
+                  : <><LogIn size={18} />เข้าสู่ระบบ</>}
+              </button>
 
-                {/* Submit — shine sweep */}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="login-btn group relative w-full overflow-hidden py-3.5 rounded-2xl text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_34px_-6px_rgba(231,65,17,0.6)] active:scale-[0.98] disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none !mt-6"
-                  style={{
-                    background: loading ? '#9a2f0c' : 'linear-gradient(135deg,#f2622b,#e74111 55%,#c9370c)',
-                    boxShadow: loading ? 'none' : '0 6px 22px -4px rgba(231,65,17,0.55)',
-                  }}>
-                  {/* periodic light sweep */}
-                  {!loading && (
-                    <span className="pointer-events-none absolute top-0 -left-1/3 h-full w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-[btnShine_3.5s_ease-in-out_infinite]" />
-                  )}
-                  <span className="relative flex items-center justify-center gap-2.5">
-                    {loading
-                      ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />กำลังเข้าสู่ระบบ...</>
-                      : <><LogIn size={16} className="group-hover:translate-x-0.5 transition-transform" />เข้าสู่ระบบ</>
-                    }
-                  </span>
-                </button>
-              </form>
-            </div>
+              {/* ช่วยเหลือ */}
+              {/* แต่ละวลีเป็นก้อน inline-block — จอแคบตัดบรรทัดระหว่างวลี ไม่ตัดกลางคำ (เช่น "ผู้|ใช้") */}
+              <p className="login-help text-sm leading-relaxed flex items-start gap-2 !mt-5">
+                <KeyRound size={16} className="flex-shrink-0 mt-0.5" />
+                <span><span className="inline-block">ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบ</span>{' '}
+                  <span className="inline-block">เพื่อตั้งรหัสผ่านใหม่ให้</span></span>
+              </p>
+              <p className="login-help text-sm leading-relaxed flex items-start gap-2">
+                <Info size={16} className="flex-shrink-0 mt-0.5" />
+                <span><span className="inline-block">ยังไม่มีบัญชี? ติดต่อผู้ดูแลระบบ</span>{' '}
+                  <span className="inline-block">เพื่อขอเปิดบัญชีผู้ใช้</span></span>
+              </p>
+            </form>
           </div>
-
-          {/* Footer note */}
-          <p className="text-center text-xs text-gray-400 mt-5 leading-relaxed">
-            ระบบสำหรับเจ้าหน้าที่เท่านั้น · กรุณาติดต่อผู้ดูแลระบบหากลืมรหัสผ่าน
-          </p>
 
           {/* Server warm-up indicator */}
           {!serverReady && (
-            <div className="flex items-center justify-center gap-2 mt-3">
+            <div className="flex items-center justify-center gap-2 mt-4">
               <div className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-              <p className="text-xs text-gray-400">กำลังเชื่อมต่อเซิร์ฟเวอร์...</p>
+              <p className="login-meta-text text-xs">กำลังเชื่อมต่อเซิร์ฟเวอร์...</p>
             </div>
           )}
 
-          {/* Mobile credit + เวอร์ชัน */}
-          <p className="lg:hidden text-center text-xs text-gray-400 mt-2">
-            Developed by Suthat Srisawat · 2026
-          </p>
-          <p className="lg:hidden text-center text-[11px] text-gray-400 font-bold tracking-wider mt-1">
-            v{__APP_VERSION__}
+          {/* เวอร์ชัน + ผู้พัฒนา (จอเล็ก — จอใหญ่อยู่ในแผงซ้าย) */}
+          <p className="login-meta lg:hidden login-meta-text text-center text-xs mt-4">
+            v{__APP_VERSION__} · Developed by Suthat Srisawat · 2026
           </p>
         </div>
       </div>
@@ -277,17 +236,6 @@ export default function Login() {
         @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-20px) scale(1.08); } }
         @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-25px,20px) scale(1.1); } }
         @keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes toastIn { from { opacity: 0; transform: translate(-50%,-12px); } to { opacity: 1; transform: translate(-50%,0); } }
-        @keyframes spinSlow { to { transform: rotate(360deg); } }
-        @keyframes pulseGlow { 0%,100% { opacity: .5; transform: scale(.92); } 50% { opacity: .85; transform: scale(1.06); } }
-        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-        @keyframes btnShine { 0% { left: -33%; } 55%,100% { left: 130%; } }
-        @media (prefers-reduced-motion: reduce) {
-          .animate-\\[spinSlow_7s_linear_infinite\\],
-          .animate-\\[pulseGlow_3\\.2s_ease-in-out_infinite\\],
-          .animate-\\[floaty_5s_ease-in-out_infinite\\],
-          .animate-\\[btnShine_3\\.5s_ease-in-out_infinite\\] { animation: none !important; }
-        }
       `}</style>
     </div>
   );
