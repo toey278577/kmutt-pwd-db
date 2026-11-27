@@ -1,7 +1,7 @@
 // หน้าเข้าสู่ระบบแบบการ์ด (พี่เต้ย 26 พ.ย. 69 — "คล้ายรูปในภาพ" ระบบห้องสมุด · เลือกแบบ A เก็บแผงส้มซ้ายบนจอคอม)
 // หัวการ์ดส้มอ่อน + ตรา · ป้ายชื่อบนช่อง · ปุ่มส้มทึบ · บรรทัดช่วยเหลือ · กรอกผิดขึ้นข้อความในการ์ด (ไม่ใช่ป้ายเด้งที่หายเอง)
 // เซิร์ฟเวอร์ล่ม/เน็ตหลุด ต้องบอกว่าเชื่อมต่อไม่ได้ — ห้ามบอกว่ารหัสผิด · มือถือไม่ล้นจอ · โหมดมืด
-const { browser, eq, summary, sleep, shot } = require('../lib.cjs');
+const { prisma, browser, eq, summary, sleep, shot } = require('../lib.cjs');
 const ERR = `document.querySelector('[data-login-error]')`;
 
 (async () => {
@@ -82,6 +82,50 @@ const ERR = `document.querySelector('[data-login-error]')`;
       return [document.documentElement.classList.contains('dark'), c('.login-card', 'backgroundColor'), c('.login-title', 'color'), c('.login-label', 'color'), c('.login-field', 'backgroundColor')]; })()`),
       [true, 'rgb(31, 31, 35)', 'rgb(245, 245, 244)', 'rgb(245, 245, 244)', 'rgb(25, 25, 28)']);
     await b.screenshot(shot('login-dark.png'));
+
+    // autofill (พี่เต้ย 27 พ.ย. 69 — โหมดมืดช่องที่เบราว์เซอร์กรอกให้เป็นกล่องฟ้าสว่าง): สั่ง autofill จริงในเทสต์ไม่ได้ (ไม่มีรหัสที่บันทึกไว้)
+    // จึงจำลองสีที่ Chrome ทาเอง (พื้น #e8f0fe + ตัวดำ แบบ !important) แล้วเอากฎ :-webkit-autofill ตัวจริงใน index.css มาใช้กับช่องที่จำลอง
+    const autofill = `(() => {
+      for (const el of document.querySelectorAll('.login-field input')) { el.setAttribute('data-sim-autofill', ''); el.style.setProperty('background-color', '#e8f0fe', 'important'); el.style.setProperty('color', 'black', 'important'); }
+      const css = []; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; }
+        for (const r of rs) if (r.selectorText && r.selectorText.includes(':-webkit-autofill')) css.push(r.cssText.replace(/:-webkit-autofill/g, '[data-sim-autofill]')); }
+      document.head.insertAdjacentHTML('beforeend', '<style>' + css.join('\\n') + '</style>');
+      return [...document.querySelectorAll('.login-field input')].map((el) => { const s = getComputedStyle(el); return [s.boxShadow.match(/^rgb\\([^)]*\\)/)?.[0], s.boxShadow.includes('inset'), s.webkitTextFillColor]; });
+    })()`;
+    await b.setValue(`document.querySelector('input[type=email]')`, 'admin@kmutt.ac.th');
+    await b.setValue(`document.querySelector('#login-password')`, 'password1');
+    eq('โหมดมืด + autofill: ช่องทาสีเทาเข้มทับฟ้าของเบราว์เซอร์ ตัวหนังสือขาว (ทั้งอีเมล/รหัส)', await b.evaluate(autofill),
+      [['rgb(25, 25, 28)', true, 'rgb(245, 245, 244)'], ['rgb(25, 25, 28)', true, 'rgb(245, 245, 244)']]);
+    await b.screenshot(shot('login-dark-autofill.png'));
+    await open();
+    await b.setValue(`document.querySelector('input[type=email]')`, 'admin@kmutt.ac.th');
+    eq('โหมดสว่าง + autofill: ช่องขาวเต็มช่อง ตัวหนังสือดำ (ไม่เป็นกล่องฟ้าไม่เต็มช่อง)', await b.evaluate(autofill),
+      [['rgb(255, 255, 255)', true, 'rgb(28, 25, 23)'], ['rgb(255, 255, 255)', true, 'rgb(28, 25, 23)']]);
+
+    // ช่องกรอกหน้าอื่นในระบบ (ใน <main>) โหมดมืดก็ต้องไม่เป็นกล่องฟ้า — เช่น ช่องค้นหาหน้ารายชื่อ
+    const admin = await prisma.user.findFirst({ where: { role: 'ADMIN', isActive: true } });
+    await b.login(admin.id);
+    await b.nav('/persons');
+    await b.waitFor(`document.querySelector('main input[type=text], main input[type=search]')`, 'ช่องค้นหา');
+    await b.evaluate(`document.documentElement.classList.add('dark'); true`); await sleep(200);
+    eq('หน้าอื่นโหมดมืด + autofill: ช่องเทาเข้ม #19191c ตัวขาว', await b.evaluate(`(() => {
+      const el = document.querySelector('main input[type=text], main input[type=search]');
+      el.setAttribute('data-sim-autofill', ''); el.style.setProperty('background-color', '#e8f0fe', 'important'); el.style.setProperty('color', 'black', 'important');
+      const css = []; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; }
+        const walk = (list) => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && r.selectorText.includes('main input:-webkit-autofill')) css.push(r.cssText.replace(/:-webkit-autofill/g, '[data-sim-autofill]')); } };
+        walk(rs); }
+      document.head.insertAdjacentHTML('beforeend', '<style>' + css.join('\\n') + '</style>');
+      const s = getComputedStyle(el); return [css.length > 0, s.boxShadow.match(/^rgb\\([^)]*\\)/)?.[0], s.webkitTextFillColor]; })()`), [true, 'rgb(25, 25, 28)', 'rgb(245, 245, 244)']);
+    await b.setValue(`document.querySelector('[data-sim-autofill]')`, 'สมชาย'); await sleep(900);   // ค้นหาทันที รอผลขึ้น
+    // ช่องค้นหาไม่มีวงแหวนโฟกัสเอง → ใส่คลาส focus:ring-2 (ที่ฟอร์มอื่นใช้) ให้ แล้ววัดว่าวงแหวน 2px ยังอยู่ต่อจากเงาทับสี
+    // Chrome ของชุดทดสอบไม่มีหน้าต่างจริง → :focus ไม่ติด ต้องเปิดจำลองโฟกัสก่อน
+    await b.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    await b.evaluate(`(() => { const el = document.querySelector('[data-sim-autofill]'); el.classList.add('focus:ring-2', 'focus:ring-orange-400/30'); el.focus(); return true; })()`); await sleep(200);
+    eq('หน้าอื่นโหมดมืด + autofill + กดโฟกัส: วงแหวนโฟกัส 2px ยังอยู่ (ไม่ถูกเงาทับสีลบหาย)', await b.evaluate(`(() => { const s = getComputedStyle(document.querySelector('[data-sim-autofill]')).boxShadow;
+      return [s.startsWith('rgb(25, 25, 28) 0px 0px 0px 100px inset'), /0px 0px 0px 2px/.test(s)]; })()`), [true, true]);
+    await b.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+    await b.screenshot(shot('persons-dark-autofill.png'));
+    await b.evaluate(`document.documentElement.classList.remove('dark'); sessionStorage.clear(); true`);
   } catch (e) {
     eq('ไม่ควรเกิด error: ' + e.message, false, true);
   } finally {

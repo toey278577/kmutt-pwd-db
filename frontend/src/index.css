@@ -205,6 +205,15 @@ html.dark ::-webkit-scrollbar-thumb:hover { background: #4a4a50; }
   html.dark main textarea::placeholder   { color: #75767e !important; }
   html.dark main select                  { background-color: #19191c !important; border-color: #34343b !important; color: #f5f5f4 !important; }
   html.dark main textarea                { background-color: #19191c !important; border-color: #34343b !important; color: #f5f5f4 !important; }
+  /* ช่องที่เบราว์เซอร์กรอกให้ (autofill อีเมล/ที่อยู่/เบอร์) — Chrome ทาฟ้าสว่างตัวดำเอง ทับ background ไม่ได้ จึงใช้เงาด้านในสีเดียวกับช่อง */
+  html.dark main input:-webkit-autofill,
+  html.dark main input:-webkit-autofill:hover,
+  html.dark main input:-webkit-autofill:focus {
+    /* ต่อท้ายด้วยวงแหวนโฟกัสของ Tailwind (focus:ring ก็ใช้ box-shadow) — ไม่งั้นช่องที่ถูกกรอกให้กดแล้วไม่มีขอบโฟกัส */
+    box-shadow: 0 0 0 100px #19191c inset, var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000) !important;
+    -webkit-text-fill-color: #f5f5f4 !important;
+    caret-color: #f5f5f4;
+  }
 
   /* Tables */
   html.dark main tr.bg-white             { background-color: #1f1f23 !important; }
@@ -292,6 +301,17 @@ html.dark .login-glow { opacity: 0.06; }
 .login-help { color: #57534e; }
 .login-alert { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 .login-meta-text { color: #78716c; }
+/* เบราว์เซอร์กรอกอีเมล/รหัสที่จำไว้ให้ (autofill) → Chrome ทาช่องเป็นฟ้าอ่อนเอง (โหมดมืดเป็นกล่องฟ้าสว่างโดดกลางการ์ด — พี่เต้ย 27 พ.ย. 69)
+   ทาสีทับด้วยเงาด้านในให้เท่าพื้นช่อง + บังคับสีตัวหนังสือ (Chrome ไม่ยอมให้เปลี่ยน background ตรงๆ) */
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:hover,
+.login-field input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #fff inset;
+  box-shadow: 0 0 0 100px #fff inset;
+  -webkit-text-fill-color: #1c1917;
+  caret-color: #1c1917;
+  transition: background-color 99999s ease-out;
+}
 
 html.dark .login-card { background: #1f1f23; border-color: #34343b; box-shadow: 0 22px 50px -20px rgba(0,0,0,0.75); }
 html.dark .login-head {
@@ -306,7 +326,15 @@ html.dark .login-sub, html.dark .login-help { color: #bcbdc4; }
 html.dark .login-field { background: #19191c; border-color: #3f3f46; }
 html.dark .login-field:hover { border-color: #57575f; }
 html.dark .login-field:focus-within { border-color: #ff6a3d; box-shadow: 0 0 0 4px rgba(255,106,61,0.18); }
-html.dark .login-field input { color: #f5f5f4; }
+html.dark .login-field input { color: #f5f5f4; color-scheme: dark; }
+html.dark .login-field input:-webkit-autofill,
+html.dark .login-field input:-webkit-autofill:hover,
+html.dark .login-field input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #19191c inset;
+  box-shadow: 0 0 0 100px #19191c inset;
+  -webkit-text-fill-color: #f5f5f4;
+  caret-color: #f5f5f4;
+}
 html.dark .login-field input::placeholder { color: #75767e; }
 html.dark .login-icon, html.dark .login-eye { color: #9b9ca4; }
 html.dark .login-field:focus-within .login-icon { color: #ff8a5c; }
