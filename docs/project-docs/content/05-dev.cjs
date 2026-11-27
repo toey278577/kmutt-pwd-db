@@ -59,7 +59,7 @@ ${H.table(['เรื่อง', 'มาตรฐาน'], [
 
 <h2>5.3 เวอร์ชันที่ส่งมอบ</h2>
 <p>เลขเวอร์ชันแสดงที่หน้าเข้าสู่ระบบ (ดึงจาก <code>frontend/package.json</code>) · ปัจจุบัน <b>${facts.version}</b> · ปี 2569 ทั้งหมด</p>
-${H.table(['เวอร์ชัน', 'วันที่', 'สิ่งที่ส่งมอบ', 'เทสต์ (เคส)'], VERSIONS.map(([v, d, t, n]) => [`<b class="nw">${v}</b>`, `<span class="nw">${d}</span>`, t, `<div style="text-align:center">${n === '675' ? tests.total : n}</div>`]), { cls: 'tbl-tight', widths: ['13%', '13%', '62%', '12%'] })}
+${H.table(['เวอร์ชัน', 'วันที่', 'สิ่งที่ส่งมอบ', 'เทสต์ (เคส)'], VERSIONS.map(([v, d, t, n], i) => [`<b class="nw">${v}</b>`, `<span class="nw">${d}</span>`, t, `<div style="text-align:center">${i === VERSIONS.length - 1 ? tests.total : n}</div>`]), { cls: 'tbl-tight', widths: ['13%', '13%', '62%', '12%'] })}
 
 <h2>5.4 การจัดการซอร์สโค้ด</h2>
 ${H.ul([

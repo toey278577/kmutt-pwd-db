@@ -18,10 +18,11 @@ const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Applic
 const PORT = 9384;
 const SYSTEM = 'ระบบฐานข้อมูลคนพิการ มจธ.';
 // ประวัติการแก้ไขเอกสาร — เพิ่มแถวทุกครั้งที่อัปเดตเอกสาร (แถวสุดท้าย = ฉบับปัจจุบัน ต่อท้ายเวอร์ชันระบบ + commit ให้เอง)
+const REV_SHOW = 3;   // หน้าควบคุมเอกสารรับได้ 3 แถว (รายละเอียดไม่เกิน 2 บรรทัด) — ลอง 6 แถวแล้วช่องลงนามล้นไปหน้าถัดไปทุกเล่ม
 const DOC_REVISIONS = [
   ['1.0', '27 ตุลาคม 2569', 'จัดทำครั้งแรก — ตรงกับระบบเวอร์ชัน v1.11.0 · ผลทดสอบ 675 เคส'],
   ['1.1', '26 พฤศจิกายน 2569', 'หน้าเข้าสู่ระบบแบบการ์ด (CR-27) · ข้อบกพร่องข้อความผิดพลาดหน้าเข้าสู่ระบบ · ภาพหน้าจอเข้าสู่ระบบใหม่ · ผลทดสอบ 688 เคส'],
-  ['1.2', '27 พฤศจิกายน 2569', 'ข้อบกพร่อง: ช่อง autofill โหมดมืดเป็นกล่องฟ้าสว่าง (แก้ v1.11.2) · ผลทดสอบ 692 เคส'],
+  ['1.2', '27 พฤศจิกายน 2569', 'ข้อบกพร่อง: ช่อง autofill โหมดมืด (v1.11.2) · แก้เลขเทสต์ของ v1.11.0 ในตารางเวอร์ชัน (ฉบับ 1.1 ขึ้น 688) · ผลทดสอบ 692 เคส'],
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fileUrl = (p) => 'file:///' + p.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^file:\/\/\/([A-Za-z])%3A/, 'file:///$1:');
@@ -185,6 +186,7 @@ function render(doc, ctx) {
 
   const f = ctx.facts;
   const cur = DOC_REVISIONS[DOC_REVISIONS.length - 1];
+  const revShown = DOC_REVISIONS.slice(-REV_SHOW);   // ประวัติยาวขึ้นทุกครั้งที่อัปเดต — หน้าควบคุมเอกสารต้องจบในหน้าเดียว (ช่องลงนามไม่ถูกดันไปหน้าถัดไป)
   const cover = `
 <section class="cover">
   <div class="band"></div>
@@ -207,11 +209,12 @@ function render(doc, ctx) {
   const control = `
 <section>
   <h1 style="font-size:17pt">การควบคุมเอกสาร</h1>
-  ${H.table(['เวอร์ชัน', 'วันที่', 'รายละเอียด', 'ผู้จัดทำ'], DOC_REVISIONS.map((r, i) => [r[0], r[1], i === DOC_REVISIONS.length - 1 ? `${r[2]} — ตรงกับระบบเวอร์ชัน ${f.version} (commit ${f.git.head})` : r[2], 'ทีมพัฒนาระบบ']), { widths: ['12%', '20%', '48%', '20%'] })}
+  ${H.table(['เวอร์ชัน', 'วันที่', 'รายละเอียด'], revShown.map((r) => [r[0], r[1], r === cur ? `${r[2]} — ตรงกับระบบเวอร์ชัน ${f.version} (commit ${f.git.head})` : r[2]]), { cls: 'tbl-tight', widths: ['9%', '19%', '72%'] })}
+  ${revShown.length < DOC_REVISIONS.length ? `<p class="small">แสดง ${REV_SHOW} ฉบับล่าสุด จากทั้งหมด ${DOC_REVISIONS.length} ฉบับ — ฉบับก่อนหน้าดูได้ใน CHANGELOG.md · จัดทำโดยทีมพัฒนาระบบ</p>` : '<p class="small">จัดทำโดยทีมพัฒนาระบบ</p>'}
   <h3>ขอบเขตของเอกสารฉบับนี้</h3>
   <p>${doc.desc}${doc.chapters.length < CHAPTERS.length ? ' — เป็นส่วนหนึ่งของชุดเอกสารโครงการ (ฉบับรวมมีครบทุกบท และใช้เลขบทเดียวกัน)' : ''}</p>
   <h3>เอกสารในชุดนี้</h3>
-  ${H.table(['ไฟล์', 'สำหรับ', 'เนื้อหา'], DOCS.map((d) => [`<b>${d.title}</b>`, d.roles.join(' · '), d.desc]), { widths: ['30%', '16%', '54%'] })}
+  ${H.table(['ไฟล์', 'สำหรับ', 'เนื้อหา'], DOCS.map((d) => [`<b>${d.title}</b>`, d.roles.join(' · '), d.desc]), { cls: 'tbl-tight', widths: ['30%', '16%', '54%'] })}
   ${H.callout('info', 'ที่มาของข้อมูลในเอกสาร', 'ตาราง/คอลัมน์ดึงจากโครงสร้างฐานข้อมูลจริง (schema.prisma) · ผลการทดสอบดึงจากผลรันจริงล่าสุด · ภาพหน้าจอถ่ายจากระบบจริงด้วย<b>ข้อมูลสมมติ</b> (ไม่มีข้อมูลคนพิการจริงในเอกสาร) · ความต้องการมาจากเอกสารที่หน่วยงานส่งมา 6 ฉบับ และบันทึกการพัฒนา (CHANGELOG)')}
   <div class="sign-block"><h3>การลงนามรับรองเอกสาร</h3>
   <div class="sign">
