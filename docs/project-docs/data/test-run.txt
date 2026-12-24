@@ -285,7 +285,7 @@ PASS  เรียงเลยกำหนดนานสุดก่อน
 PASS  เตือนเฉพาะรุ่น 903 (จบแล้วไม่มีวันสิ้นสุด) 2 คน — ไม่เตือนรุ่นที่ยังอบรม
 PASS  summary นับตรง (อย่างน้อย)
 
-ตัวอย่างที่ส่งกลับ: {"personId":20,"fullName":"ทดสอบ เลยกำหนด","nickname":"เอ","phone":"081-234-5678","batch":{"batchNumber":901,"year":2569,"endDate":"2026-08-19T00:00:00.000Z"},"round":3,"dueDate":"2026-11-19T00:00:00.000Z","daysLeft":-8,"status":"overdue","rounds":[{"months":3,"state":"current"},{"months":6,"state":"future"},{"months":12,"state":"future"}]}
+ตัวอย่างที่ส่งกลับ: {"personId":20,"fullName":"ทดสอบ เลยกำหนด","nickname":"เอ","phone":"081-234-5678","batch":{"batchNumber":901,"year":2569,"endDate":"2026-09-15T00:00:00.000Z"},"round":3,"dueDate":"2026-12-15T00:00:00.000Z","daysLeft":-9,"status":"overdue","rounds":[{"months":3,"state":"current"},{"months":6,"state":"future"},{"months":12,"state":"future"}]}
 
 สรุป: ผ่าน 9 / ไม่ผ่าน 0 — ลบข้อมูลทดสอบแล้ว
 

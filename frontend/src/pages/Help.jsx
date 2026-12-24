@@ -124,9 +124,12 @@ const CONTENT = {
       </div>
 
       <H3>URL ระบบ</H3>
-      <div className="bg-gray-900 rounded-2xl px-5 py-3.5 font-mono text-sm text-orange-400 font-bold tracking-wide mb-4">
-        https://kmutt-pwd.duckdns.org
+      <div className="bg-gray-900 rounded-2xl px-5 py-3.5 font-mono text-sm text-orange-400 font-bold tracking-wide mb-2">
+        https://db.pwds.workers.dev
       </div>
+      <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+        ชื่อเดิม <span className="font-mono">kmutt-pwd.duckdns.org</span> ยังใช้ได้ (ระบบเดียวกัน ข้อมูลเดียวกัน) แต่เน็ตของมหาวิทยาลัยเปิดไม่ได้ — แนะนำใช้ชื่อด้านบน
+      </p>
 
       <H3>ระบบผู้ใช้งาน 3 ระดับ</H3>
       <div className="flex gap-2 flex-wrap">
@@ -145,7 +148,7 @@ const CONTENT = {
 
       <H3>ขั้นตอนการเข้าสู่ระบบ</H3>
       <div className="mb-4">
-        <Step n="1">เปิดเบราว์เซอร์ไปที่ <span className="font-mono text-orange-600 font-bold">https://kmutt-pwd.duckdns.org</span></Step>
+        <Step n="1">เปิดเบราว์เซอร์ไปที่ <span className="font-mono text-orange-600 font-bold">https://db.pwds.workers.dev</span></Step>
         <Step n="2">กรอก <strong>Email</strong> และ <strong>Password</strong></Step>
         <Step n="3">กดปุ่ม <strong>"เข้าสู่ระบบ"</strong></Step>
         <Step n="4">ระบบจะพาไปหน้า Dashboard อัตโนมัติ</Step>

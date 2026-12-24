@@ -9,7 +9,12 @@
 **ระบบฐานข้อมูลคนพิการ มจธ. (PWDs Database)**
 web app สำหรับจัดการข้อมูลคนพิการในโครงการฝึกอบรม-ฝึกงาน มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี (มจธ.)
 
-- **ระบบจริง:** https://kmutt-pwd.duckdns.org (VPS Vultr สิงคโปร์ — nginx + node)
+- **ระบบจริง:** https://db.pwds.workers.dev (ตั้งแต่ 24 ธ.ค. 69 · CR-28) → Cloudflare Worker ส่งต่อไป VPS Vultr สิงคโปร์ `66.42.63.65` (nginx + node)
+  · ชื่อเดิม https://kmutt-pwd.duckdns.org ยังใช้ได้ — แต่เน็ต มจธ. (Fortinet) ดักชื่อ duckdns / sslip / nip → Chrome ขึ้น "Your connection is not private"
+  · Worker `db` ในบัญชี Cloudflare ของพี่เต้ย (subdomain `pwds` เดียวกับห้องสมุด library.pwds.workers.dev) · โค้ด `docs/deploy/cloudflare-worker.js` · ปลายทาง `66-42-63-65.sslip.io` (ต้องคงไว้ใน nginx)
+    แก้ Worker = พี่เต้ย / Claude ในเบราว์เซอร์ วางโค้ดใน Edit code → Deploy (Sabastian ไม่มีสิทธิ์เข้า Cloudflare) · **ห้ามมีชื่อจริง / อีเมลพี่เต้ยในชื่อเว็บ**
+  · `PROXY_KEY` ใน `/opt/kmutt/backend/.env` = Secret ของ Worker → หลังบ้านเชื่อ `X-Client-IP` (ตัวกันเดารหัสนับแยกคน) · ขั้นตอนเปลี่ยนรหัส: `docs/deploy/ย้ายเครื่อง.md` ท้ายไฟล์
+  · เครื่องเดียวกันมีระบบจองห้อง (`/opt/room-booking` :5001) + ระบบห้องสมุด (`/opt/book-library` :5002) — ห้ามแตะ
 - **บันทึกการพัฒนา:** `CHANGELOG.md` · **คู่มือผู้ใช้:** `docs/คู่มือการใช้งาน.pdf/.html`
 - **เอกสารประกอบการพัฒนาระบบ (SDLC):** `docs/project-docs/pdf/` (ฉบับรวม + BA/SA/Design/Test/Dev-Ops) — **อัปเดตทุกครั้งที่ระบบเปลี่ยน** (คำสั่ง `/เอกสาร`)
   · เนื้อหา `content/*.cjs` (FR/BR/CR/ข้อบกพร่อง/เวอร์ชันพิมพ์ไว้ในไฟล์) · ภาพ `node docs/project-docs/shots.cjs` (= `npm test -- docs` ข้อมูลสมมติ)
@@ -185,6 +190,7 @@ ADMIN: /api/users[/:id] · /api/system/stats · POST /api/system/reset · GET /a
 - วันเกิดจาก Excel อาจมาเป็นปี พ.ศ. → ต้องแปลงเป็น ค.ศ. (เคยเพี้ยนเป็นปี 3082)
 - จังหวัดใน Excel ต้องสะกดตรง ไม่งั้นนำเข้าไม่ได้ (ดู `utils/province.js`)
 - server อยู่หลัง nginx → ตั้ง `trust proxy` แล้ว `req.ip` เป็น IP จริงของผู้ใช้
+  · ผ่าน Cloudflare Worker: `req.ip` = IP ของ Cloudflare → middleware `PROXY_KEY` ใน index.js แทนด้วย `X-Client-IP` เมื่อ `X-Proxy-Key` ตรง (ไม่ตั้ง PROXY_KEY = ปิด)
 - audit log ไม่เก็บ body ของ request (กันข้อมูลส่วนตัว/รหัสผ่านค้างใน log)
 - eslint สะอาด **0 จุด** (16 ต.ค. 69) — แก้หน้าเว็บแล้วรัน `cd frontend && npx eslint .` ให้ยังเป็น 0 · โหลดครั้งเดียวตอนเปิดหน้า/ตอน id เปลี่ยน ใช้ `useEffectEvent` (ไม่ต้องใส่ deps ปลอม) · ค่าที่คำนวณจาก state ได้ อย่า copy ใส่ state ใน effect
 - หมดเวลาเข้าระบบ (8 ชม.): `components/SessionGuard.jsx` + `utils/session.js` — เหลือ <10 นาทีแถบเตือน "ใช้งานต่อ" · หมดระหว่างใช้งาน api เจอ 401 → กล่องใส่รหัสผ่าน (dialog showModal ทับฟอร์ม) แล้วส่งคำขอเดิมซ้ำ ข้อมูลไม่หาย · เปิดหน้าใหม่ตอนตั๋วหมด = ไปหน้าเข้าสู่ระบบเลย

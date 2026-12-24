@@ -23,6 +23,7 @@ const DOC_REVISIONS = [
   ['1.0', '27 ตุลาคม 2569', 'จัดทำครั้งแรก — ตรงกับระบบเวอร์ชัน v1.11.0 · ผลทดสอบ 675 เคส'],
   ['1.1', '26 พฤศจิกายน 2569', 'หน้าเข้าสู่ระบบแบบการ์ด (CR-27) · ข้อบกพร่องข้อความผิดพลาดหน้าเข้าสู่ระบบ · ภาพหน้าจอเข้าสู่ระบบใหม่ · ผลทดสอบ 688 เคส'],
   ['1.2', '27 พฤศจิกายน 2569', 'ข้อบกพร่อง: ช่อง autofill โหมดมืด (v1.11.2) · แก้เลขเทสต์ของ v1.11.0 ในตารางเวอร์ชัน (ฉบับ 1.1 ขึ้น 688) · ผลทดสอบ 692 เคส'],
+  ['1.3', '24 ธันวาคม 2569', 'ชื่อเว็บใหม่ db.pwds.workers.dev ผ่าน Cloudflare Worker (CR-28 · v1.11.3) · ความปลอดภัย IP จริงผ่าน Worker · เครื่องใช้ร่วม 3 ระบบ · ผลทดสอบ 692 เคส'],
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fileUrl = (p) => 'file:///' + p.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^file:\/\/\/([A-Za-z])%3A/, 'file:///$1:');
@@ -288,7 +289,7 @@ async function main() {
   const thaiDate = (d) => new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }).format(d);
   const ctx = {
     H, schema, tests,
-    facts: { version, git, url: 'kmutt-pwd.duckdns.org', today: thaiDate(new Date()), ...projectPeriod(git.last, tests.at), testsAt: thaiDate(tests.at) },
+    facts: { version, git, url: 'db.pwds.workers.dev', today: thaiDate(new Date()), ...projectPeriod(git.last, tests.at), testsAt: thaiDate(tests.at) },
   };
   if (tests.failed) console.warn(`⚠️ ผลทดสอบใน data/test-run.txt มีไม่ผ่าน ${tests.failed} เคส`);
 

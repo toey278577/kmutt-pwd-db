@@ -1,3 +1,4 @@
+const net = require('net');
 const express = require('express');
 const cors = require('cors');
 const compression = require('compression');
@@ -36,6 +37,18 @@ const allowedOrigins = process.env.CORS_ORIGIN
 // อยู่หลัง nginx — ต้องเชื่อ X-Forwarded-For ไม่งั้นจะเห็นทุกคนเป็น IP เดียวกัน (127.0.0.1)
 // แล้ว rate limit จะบล็อกทุกคนพร้อมกันตอนมีใครยิงถี่
 app.set('trust proxy', 1);
+
+// ชื่อเว็บผ่าน Cloudflare Worker (db.pwds.workers.dev — เน็ต มจธ. ดักชื่อ duckdns) → ทุกคำขอมาจาก IP ของ Cloudflare
+// Worker ส่ง IP จริงมาใน X-Client-IP + รหัสลับ X-Proxy-Key — เชื่อเฉพาะเมื่อรหัสตรงกับ PROXY_KEY ใน .env
+// ไม่งั้นตัวกันเดารหัส (ล็อกอินผิด 8 ครั้ง) จะนับทุกคนรวมกันแล้วบล็อกทั้งหมด · ไม่ตั้ง PROXY_KEY = ปิดส่วนนี้ (เครื่อง dev / ชุดทดสอบ)
+const PROXY_KEY = process.env.PROXY_KEY || '';
+if (PROXY_KEY) {
+  app.use((req, res, next) => {
+    const ip = req.get('x-client-ip');
+    if (ip && net.isIP(ip) && req.get('x-proxy-key') === PROXY_KEY) Object.defineProperty(req, 'ip', { value: ip });
+    next();
+  });
+}
 
 // security headers พื้นฐาน (กัน clickjacking, MIME sniffing ฯลฯ)
 // ปิด CSP เพราะหน้าเว็บเสิร์ฟจาก nginx ไม่ได้ผ่าน express — ตั้งที่นี่จะไม่มีผลและกวนของเดิม
