@@ -32,6 +32,19 @@
 - คู่มือ `docs/deploy/ย้ายเครื่อง.md` หัวข้อ "ชื่อเว็บผ่าน Cloudflare" (เปลี่ยนรหัส · แก้ Worker · ย้ายเครื่องต้องแก้ ORIGIN)
 - ⚠️ ข้อมูลวิ่งผ่าน Cloudflare (https ทั้งสองช่วง แต่ Cloudflare ถอดรหัสระหว่างทาง) — ข้อมูลคนพิการเป็นข้อมูลอ่อนไหว ระยะยาวควรขอชื่อใต้ kmutt.ac.th ชี้ตรงมาเครื่อง
 - เอกสาร SDLC ฉบับ 1.3: CR-28 · เวอร์ชัน · ชื่อเว็บ/ความปลอดภัย/ติดตั้ง · เครื่องใช้ร่วม 3 ระบบ
+- **เปิดใช้จริง:** ขึ้นเซิร์ฟเวอร์ v1.11.3 แล้ว · พี่เต้ยสั่ง Claude ในเบราว์เซอร์สร้าง Worker `db` + Secret `PROXY_KEY` (พี่เต้ยวางค่าเองในช่อง Value) → หน้าเข้าสู่ระบบขึ้นที่ db.pwds.workers.dev (v1.11.3)
+- **เช็กหลังเปิด (จากเน็ต มจธ. IP 202.28.7.62):**
+  · 5 รอบห่างกัน 4 วิ: ใบรับรอง Let's Encrypt ทุกรอบ (ไม่ใช่ Fortinet) · `/api/health` = ok · `/api/persons` ไม่มีตั๋ว = 401 · ไฟล์หน้าเว็บเป็น 1.11.3
+  · เทียบ: kmutt-pwd.duckdns.org จากเน็ตเดียวกัน = ใบรับรอง Fortinet (ยังโดนดัก) · ยิงเลข IP เครื่องตรงๆ ก็โดนหน้าบล็อก → จากเน็ต มจธ. เช็กระบบได้ผ่าน Worker เท่านั้น
+  · รหัส PROXY_KEY ตรงกันสองฝั่ง: จากตัวเครื่อง ยิง `/api/ping` สลับตรง ↔ ผ่าน Worker → RateLimit-Remaining 1995 → 1994 → 1993 → 1992 (นับต่อกันเป็น IP เดียว = หลังบ้านเชื่อ X-Client-IP)
+- คำสั่งที่รัน:
+  ```
+  cd backend && npm test                                   # 692/692 (หน้าต่างห้องสมุดรัน) → ก๊อป last-run.log → docs/project-docs/data/test-run.txt
+  git commit (โค้ด) → node docs/project-docs/build.cjs → git commit (PDF) → git push origin main
+  ssh -i ~/.ssh/kmutt_vps root@66.42.63.65 /opt/kmutt/deploy.sh
+  openssl s_client -connect db.pwds.workers.dev:443 ×5 · curl https://db.pwds.workers.dev/api/health
+  ssh ... 'curl -4 -D - https://66-42-63-65.sslip.io/api/ping ↔ https://db.pwds.workers.dev/api/ping'   # เทียบ RateLimit-Remaining
+  ```
 
 ---
 
