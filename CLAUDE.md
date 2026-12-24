@@ -14,7 +14,7 @@ web app สำหรับจัดการข้อมูลคนพิกา
   · Worker `db` ในบัญชี Cloudflare ของพี่เต้ย (subdomain `pwds` เดียวกับห้องสมุด library.pwds.workers.dev) · โค้ด `docs/deploy/cloudflare-worker.js` · ปลายทาง `66-42-63-65.sslip.io` (ต้องคงไว้ใน nginx)
     แก้ Worker = พี่เต้ย / Claude ในเบราว์เซอร์ วางโค้ดใน Edit code → Deploy (Sabastian ไม่มีสิทธิ์เข้า Cloudflare) · **ห้ามมีชื่อจริง / อีเมลพี่เต้ยในชื่อเว็บ**
   · `PROXY_KEY` ใน `/opt/kmutt/backend/.env` = Secret ของ Worker → หลังบ้านเชื่อ `X-Client-IP` (ตัวกันเดารหัสนับแยกคน) · ขั้นตอนเปลี่ยนรหัส: `docs/deploy/ย้ายเครื่อง.md` ท้ายไฟล์
-  · เครื่องเดียวกันมีระบบจองห้อง (`/opt/room-booking` :5001) + ระบบห้องสมุด (`/opt/book-library` :5002) — ห้ามแตะ
+  · เครื่องเดียวกันมีระบบห้องสมุด (`/opt/book-library` :5002) — ห้ามแตะ · ระบบจองห้อง (เดิม `/opt/room-booking` :5001) ลบออกจากเครื่องแล้ว 24 ธ.ค. 69 (ย้ายไป Render + Neon)
 - **บันทึกการพัฒนา:** `CHANGELOG.md` · **คู่มือผู้ใช้:** `docs/คู่มือการใช้งาน.pdf/.html`
 - **เอกสารประกอบการพัฒนาระบบ (SDLC):** `docs/project-docs/pdf/` (ฉบับรวม + BA/SA/Design/Test/Dev-Ops) — **อัปเดตทุกครั้งที่ระบบเปลี่ยน** (คำสั่ง `/เอกสาร`)
   · เนื้อหา `content/*.cjs` (FR/BR/CR/ข้อบกพร่อง/เวอร์ชันพิมพ์ไว้ในไฟล์) · ภาพ `node docs/project-docs/shots.cjs` (= `npm test -- docs` ข้อมูลสมมติ)
