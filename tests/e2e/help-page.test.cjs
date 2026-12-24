@@ -16,6 +16,18 @@ const { prisma, browser, eq, summary, sleep, shot } = require('../lib.cjs');
     for (const l of labels) { await open(l); if ((await b.evaluate(`document.querySelectorAll('main h2').length`)) === 0) empty.push(l); }
     eq('ทุกหัวข้อเปิดได้ มีเนื้อหา', empty, []);
 
+    // ชื่อเว็บ: db.pwds.workers.dev เป็นทางเดียว · ชื่อเดิม duckdns เลิกใช้ 24 ธ.ค. 69 (CR-29) — ห้ามบอกว่ายังใช้ได้
+    await open('ภาพรวมระบบ');
+    const intro = await mainText();
+    eq('ภาพรวม: URL ระบบเป็นชื่อใหม่ + บอกว่าชื่อเดิมเลิกใช้แล้ว',
+      [intro.includes('https://db.pwds.workers.dev'), intro.includes('เลิกใช้แล้ว'), intro.includes('ยังใช้ได้')], [true, true, false]);
+    await b.evaluate(`[...document.querySelectorAll('main h3')].find(h => h.textContent.includes('URL ระบบ'))?.scrollIntoView({ block: 'center' })`);
+    await sleep(200);
+    await b.screenshot(shot('help-intro-url.png'));
+    await open('การเข้าสู่ระบบ');
+    const login = await mainText();
+    eq('การเข้าสู่ระบบ: ขั้นที่ 1 ใช้ชื่อใหม่ ไม่มีชื่อเดิม', [login.includes('https://db.pwds.workers.dev'), login.includes('duckdns')], [true, false]);
+
     await open('ข้อมูลคนพิการ');
     const persons = await mainText();
     eq('หัวข้อคนพิการ: ค้นหาทันที / ตารางรายชื่อ / ถามก่อนปิดฟอร์ม / นำเข้า Excel',

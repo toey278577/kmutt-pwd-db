@@ -3,7 +3,7 @@
 // ทำไม: เน็ต มจธ. (ไฟร์วอลล์ Fortinet) ดักชื่อเว็บฟรีกลุ่ม duckdns.org / sslip.io / nip.io
 //       → Chrome ขึ้น "Your connection is not private" เปิด kmutt-pwd.duckdns.org ไม่ได้ · ชื่อ *.workers.dev ไม่โดน
 //       ให้คนเปิดชื่อ workers.dev แล้ว Worker ส่งต่อทุกคำขอไปเครื่องจริงบน VPS — ตัวระบบ / ข้อมูลยังอยู่ที่ VPS ที่เดียว
-//       ชื่อเดิม kmutt-pwd.duckdns.org ยังใช้ได้ตามปกติ (นอกเน็ต มจธ.)
+//       ชื่อเดิม kmutt-pwd.duckdns.org เลิกใช้แล้ว 24 ธ.ค. 69 (ใบรับรองตัดชื่อออก · nginx ตัดสายทิ้ง) — ชื่อนี้เป็นทางเดียว
 // ฟรี: 100,000 คำขอ/วัน · ไม่จำกัดปริมาณข้อมูล · รับข้อมูลได้ถึง 100 MB ต่อครั้ง (ระบบรับรูปไม่เกิน 8 MB)
 // ทำแบบเดียวกับระบบห้องสมุด (library.pwds.workers.dev) — บัญชี Cloudflare เดียวกัน subdomain pwds เดียวกัน
 //

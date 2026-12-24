@@ -1,11 +1,42 @@
 # บันทึกการพัฒนา — ระบบฐานข้อมูลคนพิการ มจธ.
 
 > ผู้พัฒนา: Suthat Srisawat  
-> URL ระบบ: https://db.pwds.workers.dev  (VPS Vultr สิงคโปร์ ผ่าน Cloudflare Worker · ชื่อเดิม https://kmutt-pwd.duckdns.org ยังใช้ได้นอกเน็ต มจธ.)
+> URL ระบบ: https://db.pwds.workers.dev  (VPS Vultr สิงคโปร์ ผ่าน Cloudflare Worker · ชื่อเดิม kmutt-pwd.duckdns.org เลิกใช้แล้ว 24 ธ.ค. 69)
 
 ---
 
 ## 24 ธันวาคม 2569
+
+### เลิกใช้ชื่อเดิม kmutt-pwd.duckdns.org — db.pwds.workers.dev เป็นทางเดียว (v1.11.4 · CR-29)
+
+> พี่เต้ย: "แต่ชื่อเดิมมัน login ไม่ได้ไง" (เปิดชื่อเดิมในเน็ต มจธ. — หน้าขึ้นจากแอปที่ติดตั้งไว้ v1.11.2 แต่ล็อกอินขึ้น "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้") → "ลบไปเลย"
+
+- ต้นเหตุ: ในเน็ต มจธ. Fortinet ดักชื่อ duckdns (และเลข IP เครื่องตรงๆ) — หน้าเว็บขึ้นได้เพราะแอป (PWA) เก็บหน้าไว้ในเครื่อง แต่คำขอล็อกอินไปไม่ถึงเซิร์ฟเวอร์
+  · เช็กจากตัวเครื่อง (นอกเน็ต มจธ.): ชื่อเดิม `/api/health` = 200 · ล็อกอินรหัสมั่ว = 401 → ระบบปกติ ปัญหาอยู่ที่เน็ต
+- **ใบรับรอง:** เดิมใบเดียวมีสองชื่อ (duckdns + sslip) — ลบชื่อเฉยๆ ตอนต่ออายุจะพังทั้งใบ แล้ว Worker เข้าเครื่องไม่ได้
+  → ออกใหม่เฉพาะ `66-42-63-65.sslip.io` (ใช้ได้ถึง 24 มี.ค. 70) · ซ้อมต่ออายุ (`certbot renew --dry-run`) ผ่าน
+- **nginx** (`docs/deploy/nginx-kmutt.conf`): เอาชื่อเดิมออกจาก server_name + กล่องใหม่ตัดสายชื่อเดิม (444)
+  — ไม่งั้นชื่อที่ไม่ตรงกล่องไหน nginx ส่งไปกล่องแรกของเครื่อง = เว็บห้องสมุด · `nginx -t` ผ่านก่อน reload
+- **ตัวเฝ้าระบบ** (`healthcheck.sh`): เดิมเช็กผ่านชื่อ duckdns → ถ้าไม่แก้จะนึกว่าล่มแล้วรีสตาร์ททุก 5 นาที → เช็ก `https://66-42-63-65.sslip.io/api/health` (ทางเดียวกับ Worker)
+- สำรองของเดิมบนเครื่องที่ `/var/backups/kmutt-drop-duckdns-20261224-112553/` (nginx ทั้งสองไฟล์ · healthcheck · /etc/letsencrypt ทั้งโฟลเดอร์)
+- เช็กหลังแก้: sslip `/api/health` + หน้าเว็บ = 200 · http → https = 301 · db.pwds.workers.dev = 200 · ห้องสมุด (sslip + workers.dev) = 200
+  · ชื่อเดิม https / http = ต่อไม่ได้ (ใบรับรองไม่ตรง + 444) · healthcheck รันเองผ่าน
+- หน้าคู่มือในระบบ (`Help.jsx`): "ชื่อเดิมเลิกใช้แล้ว — ใครติดตั้งแอปจากชื่อเดิม ให้ลบแล้วติดตั้งใหม่" · เทสต์ `e2e/help-page` +2 เคส (ชื่อใหม่ / ห้ามบอกว่าชื่อเดิมยังใช้ได้)
+- คู่มือผู้ใช้ `docs/คู่มือการใช้งาน.html/.pdf` ชื่อเว็บ 3 จุด (ปก · ขั้นเข้าสู่ระบบ · ท้ายเล่ม) → พิมพ์ PDF ใหม่ด้วย Chrome (19 หน้าเท่าเดิม · ดูภาพทุกหน้าที่เปลี่ยน)
+  · Edge headless ไม่ยอมเขียนไฟล์ (ชน Edge ที่เปิดอยู่ แม้แยกโปรไฟล์) → ใช้ Chrome `--print-to-pdf` แทน
+- `ย้ายเครื่อง.md` ขั้น 9–10 เขียนใหม่ (ไม่มี DuckDNS แล้ว: ชื่อ sslip.io ได้เอง · certbot ชื่อเดียว · แก้ URL ใน healthcheck · สลับ ORIGIN ของ Worker) · `กู้ข้อมูล.md` · `nginx-kmutt-start.conf` · CLAUDE.md
+- เอกสาร SDLC ฉบับ 1.5: CR-29 · v1.11.4 · 1.7 / 7.2 / 7.3 · อภิธานศัพท์ · ผลทดสอบ 694 (ชุดเต็ม 692 จากรอบก่อนวันนี้ + help-page รันใหม่ 7 เคส แทนของเดิม 5)
+- ⚠️ ที่พี่เต้ยทำเองได้ (ไม่บังคับ): ลบชื่อ kmutt-pwd ที่ duckdns.org — ตอนนี้ชื่อยังชี้มาเครื่อง แต่เครื่องตัดสายทิ้งแล้ว · แอปที่ติดตั้งจากชื่อเดิมให้ลบแล้วติดตั้งใหม่จาก db.pwds.workers.dev
+- คำสั่งที่รัน:
+  ```
+  scp nginx-kmutt.conf healthcheck.sh drop-duckdns.sh → /tmp/kmutt-new/ แล้ว ssh รันสคริปต์ (สำรอง → certbot → nginx -t/reload → healthcheck → เช็ก)
+  certbot certonly --nginx --cert-name 66-42-63-65.sslip.io -d 66-42-63-65.sslip.io -n --renew-with-new-domains
+  certbot renew --dry-run --cert-name 66-42-63-65.sslip.io
+  chrome --headless=new --no-pdf-header-footer --print-to-pdf=manual.pdf file:///.../manual.html
+  cd backend && npm test -- help-page smoke-all-pages     # 12/12 → help-page หลังเพิ่มเคส 7/7
+  cd frontend && npx eslint src/pages/Help.jsx              # 0
+  ssh -i ~/.ssh/kmutt_vps root@66.42.63.65 /opt/kmutt/deploy.sh
+  ```
 
 ### เครื่องเหลือใช้ร่วม 2 ระบบ — ลบระบบจองห้องประชุมออกจาก VPS (ระบบนี้ไม่เปลี่ยน)
 

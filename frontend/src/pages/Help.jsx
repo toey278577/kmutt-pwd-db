@@ -128,7 +128,7 @@ const CONTENT = {
         https://db.pwds.workers.dev
       </div>
       <p className="text-xs text-gray-500 mb-4 leading-relaxed">
-        ชื่อเดิม <span className="font-mono">kmutt-pwd.duckdns.org</span> ยังใช้ได้ (ระบบเดียวกัน ข้อมูลเดียวกัน) แต่เน็ตของมหาวิทยาลัยเปิดไม่ได้ — แนะนำใช้ชื่อด้านบน
+        ชื่อเดิม <span className="font-mono">kmutt-pwd.duckdns.org</span> เลิกใช้แล้ว (24 ธ.ค. 2569) — ใครติดตั้งแอปจากชื่อเดิมไว้ ให้ลบแอปเดิมแล้วติดตั้งใหม่จากชื่อด้านบน
       </p>
 
       <H3>ระบบผู้ใช้งาน 3 ระดับ</H3>

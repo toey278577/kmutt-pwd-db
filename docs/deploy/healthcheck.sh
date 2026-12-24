@@ -3,7 +3,7 @@
 # log: /var/log/kmutt-health.log   (เฉพาะตอนมีปัญหา ไม่เขียนรัว ๆ ให้ไฟล์บวม)
 
 LOG=/var/log/kmutt-health.log
-URL=https://kmutt-pwd.duckdns.org/api/health
+URL=https://66-42-63-65.sslip.io/api/health   # ชื่อที่ Cloudflare Worker (db.pwds.workers.dev) วิ่งเข้ามา = ทางเดียวกับผู้ใช้จริง · ชื่อเดิม duckdns เลิกใช้ 24 ธ.ค. 69
 STATE=/tmp/kmutt-health.state          # จำสถานะล่าสุด กันแจ้งซ้ำทุก 5 นาที
 ALERT_CONF=/opt/kmutt/.alert           # ถ้ามีไฟล์นี้ = ตั้งค่าแจ้งเตือนไว้แล้ว
 
