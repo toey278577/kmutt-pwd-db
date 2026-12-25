@@ -10,7 +10,7 @@
 web app สำหรับจัดการข้อมูลคนพิการในโครงการฝึกอบรม-ฝึกงาน มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี (มจธ.)
 
 - **ระบบจริง:** https://db.pwds.workers.dev (ตั้งแต่ 24 ธ.ค. 69 · CR-28) → Cloudflare Worker ส่งต่อไป VPS Vultr สิงคโปร์ `66.42.63.65` (nginx + node)
-  · ชื่อเดิม kmutt-pwd.duckdns.org **เลิกใช้แล้ว** (24 ธ.ค. 69 พี่เต้ยสั่งลบ) — เน็ต มจธ. (Fortinet) ดักชื่อ duckdns / sslip / nip และเลข IP เครื่องตรงๆ
+  · ชื่อเดิม kmutt-pwd.duckdns.org **เลิกใช้แล้ว** (24 ธ.ค. 69 พี่เต้ยสั่งลบ · 25 ธ.ค. ลบชื่อออกจากบัญชี DuckDNS แล้ว = NXDOMAIN · บัญชีเหลือ roombooking-pwds ของระบบจองห้อง ไม่ใช่ของระบบนี้) — เน็ต มจธ. (Fortinet) ดักชื่อ duckdns / sslip / nip และเลข IP เครื่องตรงๆ
     · ใบรับรองมีแค่ `66-42-63-65.sslip.io` · nginx ตัดสายชื่อเดิม (444) · ตัวเฝ้าระบบเช็กผ่าน sslip · จากเน็ต มจธ. เช็กระบบจริงได้ทาง db.pwds.workers.dev เท่านั้น
   · Worker `db` ในบัญชี Cloudflare ของพี่เต้ย (subdomain `pwds` เดียวกับห้องสมุด library.pwds.workers.dev) · โค้ด `docs/deploy/cloudflare-worker.js` · ปลายทาง `66-42-63-65.sslip.io` (ต้องคงไว้ใน nginx)
     แก้ Worker = พี่เต้ย / Claude ในเบราว์เซอร์ วางโค้ดใน Edit code → Deploy (Sabastian ไม่มีสิทธิ์เข้า Cloudflare) · **ห้ามมีชื่อจริง / อีเมลพี่เต้ยในชื่อเว็บ**

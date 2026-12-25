@@ -5,6 +5,28 @@
 
 ---
 
+## 25 ธันวาคม 2569
+
+### ลบชื่อ kmutt-pwd ออกจากบัญชี DuckDNS แล้ว — ชื่อเดิมหายจากอินเทอร์เน็ต (ระบบไม่เปลี่ยน)
+
+> พี่เต้ย: "https://kmutt-pwd.duckdns.org/login ลบ domian นี้ออกไปเลยนะ"
+
+- ฝั่งเครื่องตัดชื่อนี้ไปแล้วตั้งแต่ v1.11.4 (ใบรับรอง + nginx 444) แต่ชื่อยังอยู่ในบัญชี DuckDNS ยังชี้มาที่ 66.42.63.65
+- บนเครื่องไม่มีรหัสลับ (token) ของ DuckDNS เก็บไว้ (crontab มีแค่ backup/healthcheck ของ 2 ระบบ) → พี่เต้ยเข้าบัญชีเอง (Claude ในเบราว์เซอร์ช่วยเปิด) แล้วกด delete domain
+- เช็กหลังลบจากตัวเครื่อง: `dig kmutt-pwd.duckdns.org @8.8.8.8` = **NXDOMAIN** · http = ต่อไม่ได้ · sslip `/api/health` = ok · db.pwds.workers.dev `/api/health` = ok · healthcheck รันเองผ่าน
+- บัญชี DuckDNS เหลือ 1/5 ชื่อ: `roombooking-pwds` (ของระบบจองห้อง ยังชี้ 66.42.63.65 แต่เครื่องไม่มีระบบนั้นแล้ว — http 404 / https ต่อไม่ได้) · `kmutt-room` ก็ไม่มีแล้ว (NXDOMAIN)
+- กล่อง 444 ใน nginx คงไว้ (ถ้าวันหน้ามีใครจดชื่อเดิมแล้วชี้มาเครื่องนี้ จะไม่โผล่เป็นเว็บห้องสมุด)
+- ในเครื่องของพี่เต้ย: หน้าเก่าที่แอปเก็บไว้ยังเปิดขึ้นได้จนกว่าจะลบแอป + ล้างข้อมูลเว็บ (`chrome://settings/content/all` ค้น duckdns)
+- เอกสาร SDLC ฉบับ 1.6 (1.7 · 7.2) · CLAUDE.md · ย้ายเครื่อง.md
+- คำสั่งที่รัน:
+  ```
+  ssh ... 'crontab -l; ls /root/duckdns /opt/duckdns /etc/duckdns'          # ไม่มี token บนเครื่อง
+  ssh ... 'dig kmutt-pwd.duckdns.org @8.8.8.8 | grep status:'              # NXDOMAIN
+  ssh ... 'curl http://kmutt-pwd.duckdns.org/ ; curl https://66-42-63-65.sslip.io/api/health ; /opt/kmutt/healthcheck.sh'
+  curl https://db.pwds.workers.dev/api/health                               # {"status":"ok"}
+  node docs/project-docs/build.cjs
+  ```
+
 ## 24 ธันวาคม 2569
 
 ### เลิกใช้ชื่อเดิม kmutt-pwd.duckdns.org — db.pwds.workers.dev เป็นทางเดียว (v1.11.4 · CR-29)
@@ -26,7 +48,7 @@
   · Edge headless ไม่ยอมเขียนไฟล์ (ชน Edge ที่เปิดอยู่ แม้แยกโปรไฟล์) → ใช้ Chrome `--print-to-pdf` แทน
 - `ย้ายเครื่อง.md` ขั้น 9–10 เขียนใหม่ (ไม่มี DuckDNS แล้ว: ชื่อ sslip.io ได้เอง · certbot ชื่อเดียว · แก้ URL ใน healthcheck · สลับ ORIGIN ของ Worker) · `กู้ข้อมูล.md` · `nginx-kmutt-start.conf` · CLAUDE.md
 - เอกสาร SDLC ฉบับ 1.5: CR-29 · v1.11.4 · 1.7 / 7.2 / 7.3 · อภิธานศัพท์ · ผลทดสอบ 694 (ชุดเต็ม 692 จากรอบก่อนวันนี้ + help-page รันใหม่ 7 เคส แทนของเดิม 5)
-- ⚠️ ที่พี่เต้ยทำเองได้ (ไม่บังคับ): ลบชื่อ kmutt-pwd ที่ duckdns.org — ตอนนี้ชื่อยังชี้มาเครื่อง แต่เครื่องตัดสายทิ้งแล้ว · แอปที่ติดตั้งจากชื่อเดิมให้ลบแล้วติดตั้งใหม่จาก db.pwds.workers.dev
+- ✅ ลบชื่อ kmutt-pwd ที่ duckdns.org แล้ว (25 ธ.ค. — ดูหัวข้อด้านบน) · แอปที่ติดตั้งจากชื่อเดิมให้ลบแล้วติดตั้งใหม่จาก db.pwds.workers.dev
 - คำสั่งที่รัน:
   ```
   scp nginx-kmutt.conf healthcheck.sh drop-duckdns.sh → /tmp/kmutt-new/ แล้ว ssh รันสคริปต์ (สำรอง → certbot → nginx -t/reload → healthcheck → เช็ก)
